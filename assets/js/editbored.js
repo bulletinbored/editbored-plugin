@@ -7,7 +7,6 @@
     var ebBoot = bootEl ? {
         users: bootEl.getAttribute('data-users'),
         uploadUrl: bootEl.getAttribute('data-upload-url'),
-        previewUrl: bootEl.getAttribute('data-preview-url'),
         csrfToken: bootEl.getAttribute('data-csrf-token')
     } : {};
     var USERS = [];

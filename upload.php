@@ -25,6 +25,12 @@ if (!validate_csrf_token($csrf)) {
     exit;
 }
 
+if (!rate_limit('editbored_upload', 20, 3600, (string)$_SESSION['user_id'])) {
+    http_response_code(429);
+    echo json_encode(['error' => 'Too many requests']);
+    exit;
+}
+
 if (empty($_FILES['editbored_image']['tmp_name']) || $_FILES['editbored_image']['error'] !== UPLOAD_ERR_OK) {
     http_response_code(400);
     echo json_encode(['error' => 'No image uploaded']);

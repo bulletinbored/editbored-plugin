@@ -661,52 +661,52 @@ function test_csp_no_unsafe_inline(): Test
     return $t;
 }
 
-$suite = new TestSuite();
-$suite->addTest(test_embed_allowed_hosts());
-$suite->addTest(test_build_embed_youtube());
-$suite->addTest(test_build_embed_youtube_short_url());
-$suite->addTest(test_build_embed_youtube_embed_path());
-$suite->addTest(test_build_embed_youtube_nocookie());
-$suite->addTest(test_build_embed_youtube_shorts());
-$suite->addTest(test_build_embed_youtube_invalid_id());
-$suite->addTest(test_build_embed_twitter());
-$suite->addTest(test_build_embed_x_com());
-$suite->addTest(test_build_embed_facebook());
-$suite->addTest(test_build_embed_instagram());
-$suite->addTest(test_build_embed_disallowed_host());
-$suite->addTest(test_build_embed_empty_url());
-    $suite->addTest(test_build_link_card());
-    $suite->addTest(test_build_link_card_preserves_url());
-    $suite->addTest(test_build_link_card_fallback_on_fetch_failure());
-    $suite->addTest(test_build_link_card_rejects_javascript());
-$suite->addTest(test_build_link_card_rejects_data());
-$suite->addTest(test_build_link_card_empty());
-$suite->addTest(test_render_content_empty());
-$suite->addTest(test_render_content_plain_text());
-$suite->addTest(test_render_content_markdown());
-$suite->addTest(test_render_content_image_url());
-$suite->addTest(test_render_content_image_variants());
-$suite->addTest(test_render_content_svg_rejected());
-$suite->addTest(test_render_content_youtube_embed());
-$suite->addTest(test_render_content_twitter_embed());
-$suite->addTest(test_render_content_link_card());
-$suite->addTest(test_render_content_multiple_urls());
-$suite->addTest(test_render_content_url_in_link_not_doubled());
-$suite->addTest(test_render_content_escapes_html_in_text());
-$suite->addTest(test_render_content_preserves_safe_markdown());
-$suite->addTest(test_render_mentions());
-$suite->addTest(test_render_mentions_multiple());
-$suite->addTest(test_render_mentions_min_length());
-$suite->addTest(test_render_mentions_word_boundary());
-$suite->addTest(test_render_mentions_not_in_tags());
-$suite->addTest(test_render_mentions_with_url_present());
-$suite->addTest(test_render_content_full_pipeline());
-$suite->addTest(test_render_content_no_inline_styles_in_output());
-$suite->addTest(test_render_content_no_id_attributes());
-$suite->addTest(test_render_content_escapes_crafted_url());
-$suite->addTest(test_render_content_image_with_query_string());
-$suite->addTest(test_render_content_double_encoding_issue());
-$suite->addTest(test_render_content_trailing_period_stripped());
-$suite->addTest(test_js_no_inline_style_attributes());
-$suite->addTest(test_csp_no_unsafe_inline());
-$suite->run();
+register_tests(
+    'test_embed_allowed_hosts',
+    'test_build_embed_youtube',
+    'test_build_embed_youtube_short_url',
+    'test_build_embed_youtube_embed_path',
+    'test_build_embed_youtube_nocookie',
+    'test_build_embed_youtube_shorts',
+    'test_build_embed_youtube_invalid_id',
+    'test_build_embed_twitter',
+    'test_render_content_twitter_embed',
+    'test_build_embed_x_com',
+    'test_build_embed_facebook',
+    'test_build_embed_instagram',
+    'test_build_embed_disallowed_host',
+    'test_build_embed_empty_url',
+    'test_build_link_card',
+    'test_build_link_card_preserves_url',
+    'test_build_link_card_fallback_on_fetch_failure',
+    'test_build_link_card_rejects_javascript',
+    'test_build_link_card_rejects_data',
+    'test_build_link_card_empty',
+    'test_render_content_empty',
+    'test_render_content_plain_text',
+    'test_render_content_markdown',
+    'test_render_content_image_url',
+    'test_render_content_image_variants',
+    'test_render_content_svg_rejected',
+    'test_render_content_youtube_embed',
+    'test_render_content_link_card',
+    'test_render_content_multiple_urls',
+    'test_render_content_url_in_link_not_doubled',
+    'test_render_content_escapes_html_in_text',
+    'test_render_content_preserves_safe_markdown',
+    'test_render_mentions',
+    'test_render_mentions_multiple',
+    'test_render_mentions_min_length',
+    'test_render_mentions_word_boundary',
+    'test_render_mentions_not_in_tags',
+    'test_render_mentions_with_url_present',
+    'test_render_content_full_pipeline',
+    'test_render_content_no_inline_styles_in_output',
+    'test_render_content_no_id_attributes',
+    'test_render_content_escapes_crafted_url',
+    'test_render_content_image_with_query_string',
+    'test_render_content_double_encoding_issue',
+    'test_render_content_trailing_period_stripped',
+    'test_js_no_inline_style_attributes',
+    'test_csp_no_unsafe_inline'
+);

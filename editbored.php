@@ -20,7 +20,6 @@ function editbored_init() {
 
     $baseUrl = rtrim(base_url(), '/');
     $pluginUrl = $baseUrl . '/plugins/' . basename(__DIR__);
-    $previewUrl = $baseUrl . '/index.php?action=preview';
 
     $users = [];
     if (isset($GLOBALS['pdo'])) {
@@ -55,7 +54,6 @@ function editbored_init() {
     // strict CSP. editbored.js reads these in init().
     $head .= '<div id="editbored-boot" data-users="' . htmlspecialchars($usersJson, ENT_QUOTES, 'UTF-8') . '" '
         . 'data-upload-url="' . htmlspecialchars($uploadUrl, ENT_QUOTES, 'UTF-8') . '" '
-        . 'data-preview-url="' . htmlspecialchars($previewUrl, ENT_QUOTES, 'UTF-8') . '" '
         . 'data-csrf-token="' . htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') . '" style="display:none"></div>' . "\n";
 
     $footer = '<script src="' . $markedUrl . '" nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"></script>' . "\n";
