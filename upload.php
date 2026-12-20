@@ -18,8 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$csrf = $_POST['csrf_token'] ?? '';
-if (!validate_csrf_token($csrf)) {
+$csrf = (string)($_POST['csrf_token'] ?? '');
+if (!csrf_validate_token_value($csrf)) {
     http_response_code(403);
     echo json_encode(['error' => 'CSRF token invalid']);
     exit;

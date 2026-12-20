@@ -114,55 +114,6 @@ function editbored_init() {
     $pluginManager->addHook('render_content', function (string $text): ?string {
         return editbored_render_content($text);
     });
-
-    $pluginManager->addHook('after_post', function ($threadId, $postId) {
-        $pdo = $GLOBALS['pdo'] ?? null;
-        if (!$pdo) {
-            return;
-        }
-        $stmt = $pdo->prepare("
-            SELECT p.content, p.user_id, t.title, u.username AS author
-            FROM posts p
-            JOIN threads t ON p.thread_id = t.id
-            LEFT JOIN users u ON p.user_id = u.id
-            WHERE p.id = ?
-        ");
-        $stmt->execute([(int)$postId]);
-        $post = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$post) {
-            return;
-        }
-        $actorId = (int)($post['user_id'] ?? 0);
-        $authorName = $post['author'] ?? 'Someone';
-        $threadTitle = $post['title'] ?? '';
-        $threadLink = url('thread', ['id' => (int)$threadId, 'slug' => slugify($threadTitle)], true);
-
-        if (preg_match_all('/(?<!\w)@([A-Za-z0-9_]+)/u', $post['content'] ?? '', $matches)) {
-            $usernames = array_unique($matches[1]);
-            foreach ($usernames as $username) {
-                $uStmt = $pdo->prepare("SELECT id, email, username FROM users WHERE username = ? AND email IS NOT NULL AND email <> ''");
-                $uStmt->execute([$username]);
-                $user = $uStmt->fetch(PDO::FETCH_ASSOC);
-                if (!$user || (int)$user['id'] === $actorId) {
-                    continue;
-                }
-                $notifMsg = t('mentioned_notification', [
-                    'author' => escape($authorName),
-                    'title' => escape($threadTitle),
-                ]);
-                create_notification($pdo, (int)$user['id'], 'mention', $notifMsg, $notifMsg, $threadLink);
-
-                $subject = t('mentioned_subject', ['title' => $threadTitle]);
-                $body = t('mentioned_body', [
-                    'username' => escape($user['username'] ?? $username),
-                    'author' => escape($authorName),
-                    'title' => escape($threadTitle),
-                    'link' => $threadLink,
-                ]);
-                send_email($user['email'], $subject, $body);
-            }
-        }
-    });
 }
 
 // Hosts permitted for auto-embed iframes (server-validated, so a user cannot
@@ -378,7 +329,7 @@ function editbored_render_mentions(string $html): string {
                     $esc = function (string $s): string {
                         return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
                     };
-                    return '<a href="' . $esc(url('profile', ['username' => $username])) . '" class="mention">@' . $esc($username) . '</a>';
+                    return '<a href="' . $esc(url('profile', ['user' => $username])) . '" class="mention">@' . $esc($username) . '</a>';
                 },
                 $m[1]
             ) . ($m[2] ?? '');
