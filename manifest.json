@@ -1,6 +1,6 @@
 {
     "name": "editbored",
-    "version": "2.1.1",
+    "version": "2.2.0",
     "author": "mlzog",
     "description": "WYSIWYG Markdown editor with mentions and image upload. Saves Markdown to DB; renders server-side via bb_render_content().",
     "bootstrap": "editbored.php",
@@ -16,6 +16,7 @@
         "assets\/js\/marked.min.js",
         "assets\/js\/mentions.js",
         "LinkCardCache.php",
-        "lang\/en.php"
+        "lang\/en.json",
+        "lang\/it.json"
     ]
 }

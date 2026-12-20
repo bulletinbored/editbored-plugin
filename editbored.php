@@ -52,9 +52,48 @@ function editbored_init() {
 
     // Boot data passed via data-* attributes (no inline script) so it survives
     // strict CSP. editbored.js reads these in init().
+    $i18nFallback = [
+        'placeholder' => 'Start writing…',
+        'back_to_rich' => 'Back to rich text',
+        'bold' => 'Bold',
+        'italic' => 'Italic',
+        'strikethrough' => 'Strikethrough',
+        'bullet_list' => 'Bullet list',
+        'numbered_list' => 'Numbered list',
+        'code' => 'Inline code',
+        'codeblock' => 'Code block',
+        'quote' => 'Quote',
+        'link' => 'Link',
+        'mention' => 'Mention',
+        'image' => 'Image',
+        'enter_url' => 'Enter URL:',
+        'upload_not_configured' => 'Image upload not configured',
+        'upload_failed' => 'Upload failed',
+        'network_error' => 'Network error',
+        'remove_preview' => 'Remove preview',
+        'more' => 'More',
+        'formatting' => 'Formatting',
+        'close' => 'Close',
+        'editor' => 'Editor',
+        'post' => 'Post',
+        'group_text' => 'Text',
+        'group_lists' => 'Lists & blocks',
+        'group_insert' => 'Insert',
+        'group_code' => 'Code',
+        'group_view' => 'View',
+        'markdown_view' => 'Markdown view',
+    ];
+    $i18n = [];
+    foreach ($i18nFallback as $key => $fallback) {
+        $value = function_exists('pt') ? pt('editbored', $key) : $fallback;
+        $i18n[$key] = ($value === $key || $value === '') ? $fallback : $value;
+    }
+    $labelReply = function_exists('t') ? t('reply_to_comment') : 'Reply';
     $head .= '<div id="editbored-boot" data-users="' . htmlspecialchars($usersJson, ENT_QUOTES, 'UTF-8') . '" '
         . 'data-upload-url="' . htmlspecialchars($uploadUrl, ENT_QUOTES, 'UTF-8') . '" '
-        . 'data-csrf-token="' . htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') . '" style="display:none"></div>' . "\n";
+        . 'data-csrf-token="' . htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') . '" '
+        . 'data-label-reply="' . htmlspecialchars($labelReply, ENT_QUOTES, 'UTF-8') . '" '
+        . 'data-i18n="' . htmlspecialchars(json_encode($i18n, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') . '" style="display:none"></div>' . "\n";
 
     $footer = '<script src="' . $markedUrl . '" nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"></script>' . "\n";
     $footer .= '<script async src="https://www.instagram.com/embed.js" nonce="' . htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8') . '"></script>' . "\n";

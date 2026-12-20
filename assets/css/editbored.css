@@ -2,16 +2,45 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 12px 30px -20px rgba(16, 24, 40, 0.35);
+    transition: box-shadow 0.18s ease;
+}
+.editbored-wrap *,
+.editbored-wrap *::before,
+.editbored-wrap *::after {
+    box-sizing: border-box;
+}
+.editbored-mobile-bar {
+    display: none;
 }
 .editbored-toolbar {
+    position: sticky;
+    bottom: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    padding: 8px 12px;
-    background: #fff;
-    border: 1px solid #e0e0e0;
-    border-radius: 0 0 8px 8px;
-    z-index: 100;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 8px 10px;
+    background: transparent;
+    border: none;
+    border-radius: 0 0 16px 16px;
+    box-shadow: none;
+    z-index: 150;
+}
+.editbored-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 10px;
+    background: #eef1f7;
 }
 .editbored-toolbar-btn {
     width: 36px;
@@ -27,20 +56,24 @@
     transition: all 0.15s ease;
 }
 .editbored-toolbar-btn:hover {
-    background: #f0f0f0;
-    color: #333;
+    background: #f1f3f7;
+    color: #2b2d3a;
 }
 .editbored-toolbar-btn:active {
-    background: #e0e0e0;
+    background: #e7ebf3;
     transform: scale(0.95);
 }
 .editbored-toolbar-btn.active {
-    background: #007AFF20;
-    color: #007AFF;
+    background: rgba(0, 122, 255, 0.13);
+    background: color-mix(in srgb, var(--fb-brand, #007AFF) 14%, transparent);
+    color: var(--fb-brand, #007AFF);
 }
 .editbored-toolbar-btn svg {
     width: 18px;
     height: 18px;
+}
+.editbored-more-btn {
+    display: none;
 }
 .editbored-icon-quote,
 .editbored-icon-mention {
@@ -59,18 +92,29 @@
 }
 .editbored-editor {
     width: 100%;
-    min-height: 300px;
+    max-width: 100%;
+    min-width: 0;
+    height: 420px;
+    height: clamp(240px, 48vh, 560px);
+    min-height: 0;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scroll-padding-bottom: 64px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
     font-size: 17px;
     line-height: 1.8;
-    padding: 12px 16px;
+    padding: 16px 18px;
     outline: none;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px 8px 0 0;
-    background: #fff;
+    border: none;
+    border-radius: 16px 16px 0 0;
+    background: transparent;
     box-sizing: border-box;
 }
 .editbored-editor:empty::before {
-    content: 'Start writing...';
+    content: attr(data-placeholder);
     color: #aaa;
     font-style: italic;
     pointer-events: none;
@@ -107,12 +151,13 @@
     color: #888;
 }
 .editbored-editor a {
-    color: #007AFF;
+    color: var(--fb-brand, #007AFF);
     text-decoration: none;
-    border-bottom: 1px solid #007AFF40;
+    border-bottom: 1px solid rgba(0, 122, 255, 0.35);
+    border-bottom: 1px solid color-mix(in srgb, var(--fb-brand, #007AFF) 35%, transparent);
 }
 .editbored-editor a:hover {
-    border-bottom-color: #007AFF;
+    border-bottom-color: var(--fb-brand, #007AFF);
 }
 .editbored-editor ul, .editbored-editor ol {
     margin: 0.6em 0;
@@ -122,7 +167,7 @@
     margin: 0.3em 0;
 }
 .editbored-editor blockquote {
-    border-left: 3px solid #007AFF;
+    border-left: 3px solid var(--fb-brand, #007AFF);
     margin: 0.8em 0;
     padding: 0.5em 1em;
     color: #555;
@@ -138,6 +183,7 @@
     color: #d63384;
 }
 .editbored-editor pre {
+    max-width: 100%;
     background: #282c34;
     border-radius: 8px;
     margin: 0.8em 0;
@@ -164,6 +210,8 @@
 }
 .editbored-editor table {
     width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     margin: 0.8em 0;
 }
@@ -171,6 +219,8 @@
     border: 1px solid #e0e0e0;
     padding: 10px 12px;
     text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 .editbored-editor th {
     background: #f5f5f5;
@@ -179,44 +229,53 @@
 .editbored-markdown-display {
     display: none;
     width: 100%;
-    min-height: 300px;
-    border: 1px solid #e0e0e0;
-    border-top: 1px solid #e0e0e0;
-    border-radius: 8px 8px 0 0;
-    padding: 12px 16px;
+    max-width: 100%;
+    min-width: 0;
+    height: 420px;
+    height: clamp(240px, 48vh, 560px);
+    min-height: 0;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: none;
+    border-radius: 16px;
+    padding: 16px 18px;
     font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
     font-size: 14px;
-    background: #f8f9fa;
+    background: #fff !important;
+    background-color: #fff !important;
     color: #333;
     resize: vertical;
     box-sizing: border-box;
+    outline: none;
 }
 .editbored-back-to-rich {
     display: none;
-    margin: 8px 0;
-    padding: 6px 14px;
-    background: #007AFF;
+    margin: 10px 12px;
+    padding: 7px 16px;
+    background: var(--fb-brand, #007AFF);
     color: #fff;
     border: none;
-    border-radius: 6px;
+    border-radius: 999px;
     cursor: pointer;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     align-self: flex-start;
     transition: background 0.15s ease;
 }
 .editbored-back-to-rich:hover {
-    background: #0066d6;
+    background: var(--fb-brand-dark, #0066d6);
 }
 .editbored-mentions-dropdown {
     position: absolute;
     background: #fff;
     border: 1px solid #e0e0e0;
-    border-radius: 8px;
+    border-radius: 10px;
+    max-width: calc(100vw - 16px);
     max-height: 200px;
     overflow-y: auto;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    z-index: 1000;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.14);
+    z-index: 2000;
     display: none;
 }
 .editbored-mention-item {
@@ -229,11 +288,11 @@
     color: #1976d2;
 }
 .editbored-progress {
-    width: 100%;
+    width: auto;
     height: 6px;
     background: #e5e7eb;
     border-radius: 3px;
-    margin: 6px 0;
+    margin: 6px 12px;
     overflow: hidden;
     display: none;
 }
@@ -252,11 +311,21 @@
 
 .link-preview-wrap {
     position: relative;
+    max-width: 100%;
     margin: 0.8em 0;
 }
 .link-preview {
+    max-width: 100%;
     border-radius: 12px;
     overflow: hidden;
+}
+.link-preview iframe,
+.link-preview blockquote {
+    max-width: 100% !important;
+}
+.link-preview--image {
+    max-width: 100%;
+    overflow: visible;
 }
 .link-preview--youtube {
     position: relative;
@@ -276,6 +345,10 @@
     border-radius: 12px;
     overflow: hidden;
 }
+.link-preview--twitter iframe {
+    width: 100% !important;
+    max-width: 100% !important;
+}
 .link-preview--instagram {
     background: #fff;
     border: 1px solid #dbdbdb;
@@ -283,8 +356,18 @@
        would clip it and force inner mouse scrolling. */
     overflow: visible;
 }
+.link-preview--instagram blockquote,
+.link-preview--instagram iframe {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
 .link-preview--facebook {
     background: #f0f2f5;
+}
+.link-preview--facebook iframe {
+    width: 100% !important;
+    max-width: 100% !important;
 }
 .link-preview--generic {
     border: 1px solid #e0e0e0;
@@ -308,8 +391,8 @@
 /* Remove button on editor embeds */
 .link-preview-remove-btn {
     position: absolute;
-    top: -10px;
-    right: -10px;
+    top: 8px;
+    right: 8px;
     width: 28px;
     height: 28px;
     border-radius: 50%;
@@ -340,9 +423,9 @@
     box-shadow: 0 0 1px 0 rgba(0,0,0,0.5), 0 1px 10px 0 rgba(0,0,0,0.15);
     margin: 1px;
     max-width: 540px;
-    min-width: 326px;
+    min-width: 0;
     padding: 0;
-    width: 99.375%;
+    width: 100%;
     width: -webkit-calc(100% - 2px);
     width: calc(100% - 2px);
 }
@@ -432,6 +515,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
     padding: 12px 16px;
     text-decoration: none;
     color: inherit;
@@ -480,6 +564,8 @@
     display: flex;
     align-items: flex-start;
     gap: 12px;
+    max-width: 100%;
+    min-width: 0;
     padding: 12px 16px;
     border: 1px solid #e0e0e0;
     border-radius: 12px;
@@ -557,6 +643,13 @@
 }
 
 /* Mention styles for rendered output */
+.markdown-content,
+.thread-content,
+.post-content {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
 .markdown-content .mention, .thread-content .mention, .post-content .mention {
     background: #e3f2fd;
     color: #1976d2;
@@ -652,6 +745,8 @@
 }
 .markdown-content table, .thread-content table, .post-content table {
     width: 100%;
+    max-width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     margin: 0.8em 0;
 }
@@ -660,6 +755,379 @@
     border: 1px solid #e0e0e0;
     padding: 10px 12px;
     text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+.markdown-content pre, .thread-content pre, .post-content pre {
+    max-width: 100%;
+}
+.embed-youtube,
+.embed-twitter,
+.embed-facebook,
+.embed-instagram,
+.embed-image {
+    max-width: 100%;
+}
+.embed-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+.embed-youtube {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.embed-youtube iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* ===== Mobile Reddit-style fullscreen composer ===== */
+.editbored-mobile-sheet {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2100;
+}
+.editbored-mobile-sheet[hidden] {
+    display: none;
+}
+.editbored-mobile-sheet.open {
+    display: flex;
+    align-items: flex-end;
+}
+.editbored-mobile-sheet-backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(16, 24, 40, 0.45);
+}
+.editbored-mobile-sheet-panel {
+    position: relative;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 20px 20px 0 0;
+    padding: 12px 14px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 40px rgba(16, 24, 40, 0.22);
+}
+.editbored-mobile-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.editbored-mobile-sheet-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1c1e2e;
+}
+.editbored-mobile-sheet-close {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: #f2f4f8;
+    color: #3a3d4d;
+    font-size: 15px;
+    cursor: pointer;
+}
+.editbored-mobile-sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.editbored-mobile-sheet-label {
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #8a8fa3;
+}
+.editbored-mobile-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 8px;
+}
+.editbored-sheet-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 68px;
+    padding: 8px 6px;
+    border: 1px solid #e9ecf3;
+    border-radius: 12px;
+    background: #f8f9fc;
+    color: #2b2d3a;
+    font: inherit;
+    cursor: pointer;
+}
+.editbored-sheet-item:active,
+.editbored-sheet-item.active {
+    background: var(--fb-brand-soft, #eef5ff);
+    border-color: var(--fb-brand, #007AFF);
+    color: var(--fb-brand, #007AFF);
+}
+.editbored-sheet-item.active .editbored-sheet-icon {
+    color: var(--fb-brand, #007AFF);
+}
+.editbored-sheet-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    color: var(--fb-brand, #007AFF);
+}
+.editbored-sheet-icon svg {
+    width: 20px;
+    height: 20px;
+}
+.editbored-sheet-text {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+}
+body.editbored-mobile-lock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    overflow: hidden;
+}
+html.editbored-mobile-lock {
+    overflow: hidden;
+}
+
+@media (max-width: 767.98px) {
+    .editbored-wrap {
+        width: 100%;
+    }
+    .editbored-editor {
+        height: auto;
+        min-height: 132px;
+        max-height: none;
+        overflow-y: visible;
+        padding: 14px 16px;
+        font-size: 16px;
+        line-height: 1.6;
+        border-radius: 16px;
+    }
+    .editbored-markdown-display {
+        height: auto;
+        min-height: 132px;
+        max-height: none;
+        border-radius: 16px;
+        font-size: 16px;
+    }
+    .editbored-wrap:not(.editbored-mobile-open) .editbored-toolbar {
+        display: none;
+    }
+    .editbored-wrap:not(.editbored-mobile-open) .editbored-back-to-rich {
+        margin-top: 8px;
+    }
+
+    .editbored-wrap.editbored-mobile-open {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 2000;
+        width: 100vw;
+        max-width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-mobile-bar {
+        display: flex;
+        flex: 0 0 auto;
+        order: 0;
+        align-items: center;
+        gap: 8px;
+        padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+        background: #fff;
+        border-bottom: 1px solid #eceef5;
+    }
+    .editbored-mobile-close {
+        flex: 0 0 auto;
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        color: #2b2d3a;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+    }
+    .editbored-mobile-close:active {
+        background: #f0f1f6;
+    }
+    .editbored-mobile-title {
+        flex: 1 1 auto;
+        min-width: 0;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 700;
+        color: #1c1e2e;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .editbored-mobile-submit {
+        flex: 0 0 auto;
+        max-width: 42vw;
+        padding: 9px 15px;
+        border: none;
+        border-radius: 999px;
+        background: var(--fb-brand, #007AFF);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .editbored-mobile-submit:active {
+        filter: brightness(0.92);
+    }
+    .editbored-mobile-submit[hidden] {
+        display: none;
+    }
+
+    .editbored-wrap.editbored-mobile-open .editbored-editor {
+        flex: 1 1 auto;
+        order: 1;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 16px;
+        font-size: 16px;
+        line-height: 1.65;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-editor:focus {
+        box-shadow: none;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-markdown-display {
+        flex: 1 1 auto;
+        order: 1;
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        width: 100%;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        padding: 16px;
+        font-size: 16px;
+        resize: none;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-back-to-rich {
+        flex: 0 0 auto;
+        order: 2;
+        align-self: center;
+        margin: 10px 12px;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-toolbar {
+        position: static;
+        top: auto;
+        flex: 0 0 auto;
+        order: 3;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 4px;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-toolbar-group--advanced,
+    .editbored-wrap.editbored-mobile-open .editbored-toolbar-btn.editbored-btn-advanced {
+        display: none;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-more-btn {
+        display: flex;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #f5f6fa;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-toolbar::-webkit-scrollbar {
+        display: none;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-toolbar-btn {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-toolbar-btn svg {
+        width: 20px;
+        height: 20px;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-toolbar-divider {
+        flex: 0 0 auto;
+        margin: 10px 4px;
+    }
+    .editbored-wrap.editbored-mobile-open .editbored-progress {
+        flex: 0 0 auto;
+        order: 2;
+        width: auto;
+        margin: 6px 12px;
+    }
+    .editbored-mentions-dropdown {
+        max-height: min(220px, 40vh);
+    }
 }
 .markdown-content th, .thread-content th, .post-content th {
     background: #f5f5f5;

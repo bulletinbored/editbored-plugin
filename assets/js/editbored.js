@@ -7,8 +7,50 @@
     var ebBoot = bootEl ? {
         users: bootEl.getAttribute('data-users'),
         uploadUrl: bootEl.getAttribute('data-upload-url'),
-        csrfToken: bootEl.getAttribute('data-csrf-token')
+        csrfToken: bootEl.getAttribute('data-csrf-token'),
+        i18n: bootEl.getAttribute('data-i18n'),
+        labelReply: bootEl.getAttribute('data-label-reply')
     } : {};
+    var I18N_DEFAULTS = {
+        placeholder: 'Start writing…',
+        back_to_rich: 'Back to rich text',
+        bold: 'Bold',
+        italic: 'Italic',
+        strikethrough: 'Strikethrough',
+        bullet_list: 'Bullet list',
+        numbered_list: 'Numbered list',
+        code: 'Inline code',
+        codeblock: 'Code block',
+        quote: 'Quote',
+        link: 'Link',
+        mention: 'Mention',
+        image: 'Image',
+        enter_url: 'Enter URL:',
+        upload_not_configured: 'Image upload not configured',
+        upload_failed: 'Upload failed',
+        network_error: 'Network error',
+        remove_preview: 'Remove preview',
+        more: 'More',
+        formatting: 'Formatting',
+        close: 'Close',
+        editor: 'Editor',
+        post: 'Post',
+        group_text: 'Text',
+        group_lists: 'Lists & blocks',
+        group_insert: 'Insert',
+        group_code: 'Code',
+        group_view: 'View',
+        markdown_view: 'Markdown view'
+    };
+    var I18N = {};
+    try {
+        I18N = ebBoot.i18n ? JSON.parse(ebBoot.i18n) : {};
+    } catch (e) {
+        I18N = {};
+    }
+    Object.keys(I18N_DEFAULTS).forEach(function(k) {
+        if (!I18N[k]) I18N[k] = I18N_DEFAULTS[k];
+    });
     var USERS = [];
     try { USERS = ebBoot.users ? JSON.parse(ebBoot.users) : []; } catch (e) { USERS = []; }
     var UPLOAD_URL = ebBoot.uploadUrl || '';
@@ -85,30 +127,216 @@
         codeblock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><polyline points="8 8 8 16"></polyline><polyline points="16 8 16 16"></polyline><line x1="10" y1="12" x2="14" y2="12"></line></svg>',
         quote: '<span class="editbored-icon-quote">"</span>',
         mention: '<span class="editbored-icon-mention">@</span>',
-        markdown: '<svg viewBox="0 0 208 128" class="editbored-icon-markdown"><path d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z" fill="currentColor" fill-rule="evenodd"/></svg>'
+        markdown: '<svg viewBox="0 0 208 128" class="editbored-icon-markdown"><path d="M30 98V30h20l20 25 20-25h20v68H90V59L70 84 50 59v39zm125 0l-30-33h20V30h20v35h20z" fill="currentColor" fill-rule="evenodd"/></svg>',
+        more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg>'
     };
 
-    var toolbarConfig = [
-        { cmd: 'bold', icon: 'bold', title: 'Bold (Ctrl+B)' },
-        { cmd: 'italic', icon: 'italic', title: 'Italic (Ctrl+I)' },
-        { cmd: 'strikethrough', icon: 'strikethrough', title: 'Strikethrough' },
-        { type: 'divider' },
-        { cmd: 'ul', icon: 'ul', title: 'Bullet List' },
-        { cmd: 'ol', icon: 'ol', title: 'Numbered List' },
-        { type: 'divider' },
-        { cmd: 'link', icon: 'link', title: 'Insert Link' },
-        { cmd: 'image', icon: 'image', title: 'Insert Image' },
-        { cmd: 'code', icon: 'code', title: 'Inline Code' },
-        { cmd: 'codeblock', icon: 'codeblock', title: 'Code Block' },
-        { cmd: 'quote', icon: 'quote', title: 'Quote' },
-        { type: 'divider' },
-        { cmd: 'mention', icon: 'mention', title: 'Mention (@)' },
-        { cmd: 'markdown', icon: 'markdown', title: 'Toggle Markdown View' }
+    var toolbarGroups = [
+        {
+            key: 'text',
+            labelKey: 'group_text',
+            advanced: false,
+            items: [
+                { cmd: 'bold', icon: 'bold', labelKey: 'bold', shortcut: 'Ctrl+B' },
+                { cmd: 'italic', icon: 'italic', labelKey: 'italic', shortcut: 'Ctrl+I' },
+                { cmd: 'strikethrough', icon: 'strikethrough', labelKey: 'strikethrough', shortcut: 'Ctrl+Shift+X', advanced: true }
+            ]
+        },
+        {
+            key: 'lists',
+            labelKey: 'group_lists',
+            advanced: true,
+            items: [
+                { cmd: 'ul', icon: 'ul', labelKey: 'bullet_list', shortcut: 'Ctrl+Shift+8' },
+                { cmd: 'ol', icon: 'ol', labelKey: 'numbered_list', shortcut: 'Ctrl+Shift+7' },
+                { cmd: 'quote', icon: 'quote', labelKey: 'quote', shortcut: 'Ctrl+Shift+Q' }
+            ]
+        },
+        {
+            key: 'insert',
+            labelKey: 'group_insert',
+            advanced: false,
+            items: [
+                { cmd: 'link', icon: 'link', labelKey: 'link', shortcut: 'Ctrl+K' },
+                { cmd: 'image', icon: 'image', labelKey: 'image' },
+                { cmd: 'mention', icon: 'mention', labelKey: 'mention' }
+            ]
+        },
+        {
+            key: 'code',
+            labelKey: 'group_code',
+            advanced: true,
+            items: [
+                { cmd: 'code', icon: 'code', labelKey: 'code', shortcut: 'Ctrl+E' },
+                { cmd: 'codeblock', icon: 'codeblock', labelKey: 'codeblock', shortcut: 'Ctrl+Shift+E' }
+            ]
+        },
+        {
+            key: 'view',
+            labelKey: 'group_view',
+            advanced: true,
+            items: [
+                { cmd: 'markdown', icon: 'markdown', labelKey: 'markdown_view', shortcut: 'Ctrl+Shift+M' }
+            ]
+        }
     ];
+
+    function itemLabel(item) {
+        return I18N[item.labelKey] || item.labelKey;
+    }
+
+    function itemTitle(item) {
+        var label = itemLabel(item);
+        return item.shortcut ? label + ' (' + item.shortcut + ')' : label;
+    }
+
+    function isMarkdownVisible(el) {
+        return !!el && el.style.display === 'block';
+    }
+
+    function shortcutCommand(e) {
+        if (!(e.ctrlKey || e.metaKey) || e.altKey) return null;
+        var code = e.code || '';
+        var key = (e.key || '').toLowerCase();
+        if (e.shiftKey) {
+            if (code === 'KeyX' || key === 'x') return 'strikethrough';
+            if (code === 'Digit7' || key === '7') return 'ol';
+            if (code === 'Digit8' || key === '8') return 'ul';
+            if (code === 'KeyQ' || key === 'q') return 'quote';
+            if (code === 'KeyE' || key === 'e') return 'codeblock';
+            if (code === 'KeyM' || key === 'm') return 'markdown';
+            return null;
+        }
+        if (code === 'KeyB' || key === 'b') return 'bold';
+        if (code === 'KeyI' || key === 'i') return 'italic';
+        if (code === 'KeyK' || key === 'k') return 'link';
+        if (code === 'KeyE' || key === 'e') return 'code';
+        return null;
+    }
 
     var mentionDropdown = null;
     var activeMentionEditor = null;
     var markdownMode = {};
+    var activeMobileWrap = null;
+    var bodyLocked = false;
+    var scrollLockY = 0;
+
+    function isMobileView() {
+        return !!(window.matchMedia && window.matchMedia('(max-width: 767.98px)').matches);
+    }
+
+    function lockBodyScroll() {
+        if (bodyLocked) return;
+        scrollLockY = window.scrollY || document.documentElement.scrollTop || 0;
+        bodyLocked = true;
+        document.body.style.top = (-scrollLockY) + 'px';
+        document.documentElement.classList.add('editbored-mobile-lock');
+        document.body.classList.add('editbored-mobile-lock');
+    }
+
+    function unlockBodyScroll() {
+        if (!bodyLocked) return;
+        bodyLocked = false;
+        document.documentElement.classList.remove('editbored-mobile-lock');
+        document.body.classList.remove('editbored-mobile-lock');
+        document.body.style.top = '';
+        void document.body.offsetHeight;
+        var htmlEl = document.documentElement;
+        var prevBehavior = htmlEl.style.scrollBehavior;
+        htmlEl.style.scrollBehavior = 'auto';
+        window.scrollTo(0, scrollLockY);
+        htmlEl.style.scrollBehavior = prevBehavior;
+    }
+
+    function syncMobileViewport() {
+        if (!activeMobileWrap || !activeMobileWrap.classList.contains('editbored-mobile-open')) return;
+        var vv = window.visualViewport;
+        if (!vv) return;
+        activeMobileWrap.style.top = vv.offsetTop + 'px';
+        activeMobileWrap.style.height = vv.height + 'px';
+    }
+
+    function openMobileComposer(wrap) {
+        if (!isMobileView()) return;
+        if (activeMobileWrap && activeMobileWrap !== wrap) {
+            closeMobileComposer(activeMobileWrap);
+        }
+        if (wrap.classList.contains('editbored-mobile-open')) return;
+        wrap.classList.add('editbored-mobile-open');
+        activeMobileWrap = wrap;
+        lockBodyScroll();
+        syncMobileViewport();
+    }
+
+    function closeMobileSheet(wrap) {
+        if (!wrap) return;
+        var sheet = wrap.querySelector('.editbored-mobile-sheet');
+        if (!sheet) return;
+        sheet.classList.remove('open');
+        sheet.setAttribute('hidden', '');
+        sheet.setAttribute('aria-hidden', 'true');
+    }
+
+    function openMobileSheet(wrap) {
+        if (!wrap) return;
+        var sheet = wrap.querySelector('.editbored-mobile-sheet');
+        if (!sheet) return;
+        sheet.removeAttribute('hidden');
+        sheet.classList.add('open');
+        sheet.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeMobileComposer(wrap) {
+        if (!wrap || !wrap.classList.contains('editbored-mobile-open')) return;
+        closeMobileSheet(wrap);
+        wrap.classList.remove('editbored-mobile-open');
+        wrap.style.top = '';
+        wrap.style.height = '';
+        if (activeMobileWrap === wrap) activeMobileWrap = null;
+        if (mentionDropdown) closeMentionDropdown();
+        var focused = document.activeElement;
+        if (focused && wrap.contains(focused) && typeof focused.blur === 'function') {
+            focused.blur();
+        }
+        unlockBodyScroll();
+    }
+
+    function getComposerTitle(form) {
+        if (form) {
+            if (form.closest('details.post-reply') || form.classList.contains('nested-reply-form')) {
+                return ebBoot.labelReply || 'Reply';
+            }
+            var section = form.closest('.reply-box, .panel, section');
+            if (section) {
+                var heading = section.querySelector('.reply-title, h1, h2');
+                if (heading && heading.textContent.trim()) {
+                    return heading.textContent.trim();
+                }
+            }
+        }
+        var pageTitle = document.querySelector('.page-title');
+        if (pageTitle && pageTitle.textContent.trim()) {
+            return pageTitle.textContent.trim();
+        }
+        return I18N.editor;
+    }
+
+    function getComposerSubmitButton(form) {
+        if (!form) return null;
+        return form.querySelector('button[type="submit"], input[type="submit"]');
+    }
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncMobileViewport);
+        window.visualViewport.addEventListener('scroll', syncMobileViewport);
+    }
+    window.addEventListener('resize', function() {
+        if (!isMobileView() && activeMobileWrap) {
+            closeMobileComposer(activeMobileWrap);
+        } else {
+            syncMobileViewport();
+        }
+    });
 
     function findTextareas() {
         return Array.from(document.querySelectorAll('textarea')).filter(function(el) {
@@ -119,41 +347,78 @@
     function wrapTextarea(ta) {
         if (ta.closest('.editbored-wrap')) return;
 
+        var form = ta.closest('form');
         var wrap = document.createElement('div');
         wrap.className = 'editbored-wrap';
 
         var toolbar = document.createElement('div');
         toolbar.className = 'editbored-toolbar';
-        toolbarConfig.forEach(function(item) {
-            if (item.type === 'divider') {
-                var div = document.createElement('div');
-                div.className = 'editbored-toolbar-divider';
-                toolbar.appendChild(div);
-            } else {
+        toolbar.setAttribute('role', 'toolbar');
+        toolbar.setAttribute('aria-label', I18N.formatting);
+        toolbarGroups.forEach(function(group) {
+            var groupEl = document.createElement('div');
+            groupEl.className = 'editbored-toolbar-group' + (group.advanced ? ' editbored-toolbar-group--advanced' : '');
+            groupEl.setAttribute('role', 'group');
+            groupEl.setAttribute('aria-label', I18N[group.labelKey] || group.labelKey);
+            group.items.forEach(function(item) {
                 var btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'editbored-toolbar-btn';
+                btn.className = 'editbored-toolbar-btn' + ((group.advanced || item.advanced) ? ' editbored-btn-advanced' : '');
                 btn.setAttribute('data-cmd', item.cmd);
-                btn.title = item.title;
+                btn.setAttribute('aria-label', itemLabel(item));
+                btn.title = itemTitle(item);
                 btn.innerHTML = icons[item.icon] || item.icon;
-                toolbar.appendChild(btn);
-            }
+                groupEl.appendChild(btn);
+            });
+            toolbar.appendChild(groupEl);
         });
+        var moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'editbored-toolbar-btn editbored-more-btn';
+        moreBtn.setAttribute('aria-label', I18N.more);
+        moreBtn.title = I18N.more;
+        moreBtn.innerHTML = icons.more;
+        toolbar.appendChild(moreBtn);
+
+        var mobileBar = document.createElement('div');
+        mobileBar.className = 'editbored-mobile-bar';
+        var mobileClose = document.createElement('button');
+        mobileClose.type = 'button';
+        mobileClose.className = 'editbored-mobile-close';
+        mobileClose.textContent = '\u2715';
+        mobileClose.setAttribute('aria-label', I18N.close);
+        var mobileTitle = document.createElement('div');
+        mobileTitle.className = 'editbored-mobile-title';
+        mobileTitle.textContent = getComposerTitle(form);
+        var mobileSubmit = document.createElement('button');
+        mobileSubmit.type = 'button';
+        mobileSubmit.className = 'editbored-mobile-submit';
+        var submitSource = getComposerSubmitButton(form);
+        mobileSubmit.textContent = submitSource
+            ? (submitSource.textContent.trim() || submitSource.getAttribute('value') || (ebBoot.labelReply || I18N.post))
+            : (ebBoot.labelReply || I18N.post);
+        if (!submitSource && !(form && typeof form.requestSubmit === 'function')) {
+            mobileSubmit.hidden = true;
+        }
+        mobileBar.appendChild(mobileClose);
+        mobileBar.appendChild(mobileTitle);
+        mobileBar.appendChild(mobileSubmit);
 
         var editor = document.createElement('div');
         editor.className = 'editbored-editor';
         editor.contentEditable = 'true';
-        editor.setAttribute('data-placeholder', 'Start writing...');
+        editor.setAttribute('data-placeholder', I18N.placeholder);
 
         var markdownDisplay = document.createElement('textarea');
         markdownDisplay.className = 'editbored-markdown-display';
-        markdownDisplay.style.cssText = 'display:none;width:100%;min-height:300px;border:1px solid #e0e0e0;border-top:1px solid #e0e0e0;border-radius:8px 8px 0 0;padding:12px 16px;font-family:monospace;font-size:14px;background:#f8f9fa;color:#333;resize:vertical;box-sizing:border-box;';
+        markdownDisplay.style.background = '#fff';
+        markdownDisplay.style.backgroundColor = '#fff';
         markdownDisplay.readOnly = true;
 
         var backBtn = document.createElement('button');
         backBtn.type = 'button';
         backBtn.className = 'editbored-back-to-rich';
-        backBtn.textContent = 'Back to rich text';
+        backBtn.textContent = I18N.back_to_rich;
         backBtn.addEventListener('click', function() {
             toggleMarkdownView(editor, markdownDisplay);
         });
@@ -164,11 +429,64 @@
         progressBar.className = 'editbored-progress-bar';
         progress.appendChild(progressBar);
 
+        var sheet = document.createElement('div');
+        sheet.className = 'editbored-mobile-sheet';
+        var sheetBackdrop = document.createElement('div');
+        sheetBackdrop.className = 'editbored-mobile-sheet-backdrop';
+        var sheetPanel = document.createElement('div');
+        sheetPanel.className = 'editbored-mobile-sheet-panel';
+        sheetPanel.setAttribute('role', 'dialog');
+        sheetPanel.setAttribute('aria-modal', 'true');
+        sheetPanel.setAttribute('aria-label', I18N.formatting);
+        var sheetHead = document.createElement('div');
+        sheetHead.className = 'editbored-mobile-sheet-head';
+        var sheetHeading = document.createElement('span');
+        sheetHeading.className = 'editbored-mobile-sheet-title';
+        sheetHeading.textContent = I18N.formatting;
+        var sheetClose = document.createElement('button');
+        sheetClose.type = 'button';
+        sheetClose.className = 'editbored-mobile-sheet-close';
+        sheetClose.textContent = '\u2715';
+        sheetClose.setAttribute('aria-label', I18N.close);
+        sheetHead.appendChild(sheetHeading);
+        sheetHead.appendChild(sheetClose);
+        sheetPanel.appendChild(sheetHead);
+        var sheetBody = document.createElement('div');
+        sheetBody.className = 'editbored-mobile-sheet-body';
+        toolbarGroups.forEach(function(group) {
+            var section = document.createElement('div');
+            section.className = 'editbored-mobile-sheet-group';
+            var label = document.createElement('div');
+            label.className = 'editbored-mobile-sheet-label';
+            label.textContent = I18N[group.labelKey] || group.labelKey;
+            section.appendChild(label);
+            var grid = document.createElement('div');
+            grid.className = 'editbored-mobile-sheet-grid';
+            group.items.forEach(function(item) {
+                var itemBtn = document.createElement('button');
+                itemBtn.type = 'button';
+                itemBtn.className = 'editbored-sheet-item';
+                itemBtn.setAttribute('data-cmd', item.cmd);
+                itemBtn.innerHTML = '<span class="editbored-sheet-icon">' + (icons[item.icon] || '') + '</span>'
+                    + '<span class="editbored-sheet-text">' + escapeHtml(itemLabel(item)) + '</span>';
+                grid.appendChild(itemBtn);
+            });
+            section.appendChild(grid);
+            sheetBody.appendChild(section);
+        });
+        sheetPanel.appendChild(sheetBody);
+        sheet.appendChild(sheetBackdrop);
+        sheet.appendChild(sheetPanel);
+        sheet.setAttribute('hidden', '');
+        sheet.setAttribute('aria-hidden', 'true');
+
+        wrap.appendChild(mobileBar);
         wrap.appendChild(editor);
         wrap.appendChild(markdownDisplay);
         wrap.appendChild(toolbar);
         wrap.appendChild(backBtn);
         wrap.appendChild(progress);
+        wrap.appendChild(sheet);
 
         ta.parentNode.insertBefore(wrap, ta);
         wrap.appendChild(ta);
@@ -185,7 +503,6 @@
             }
         }
 
-        var form = ta.closest('form');
         if (form) {
             form.setAttribute('novalidate', '');
             ta.removeAttribute('required');
@@ -195,7 +512,7 @@
                     // markdown textarea into the rich-text editor first so no
                     // edits are lost on submit.
                     var mdDisplay = wrap.querySelector('.editbored-markdown-display');
-                    if (mdDisplay && mdDisplay.style.display !== 'none') {
+                    if (isMarkdownVisible(mdDisplay)) {
                         editor.innerHTML = sanitizeRendered(parseMarkdownToHtml(mdDisplay.value));
                         convertUrlsToEmbeds(editor);
                     }
@@ -224,11 +541,75 @@
             });
         }
 
+        toolbar.addEventListener('mousedown', function(e) {
+            if (e.target.closest('button')) e.preventDefault();
+        });
         toolbar.addEventListener('click', function(e) {
             var btn = e.target.closest('[data-cmd]');
             if (!btn) return;
             var cmd = btn.getAttribute('data-cmd');
             handleCommand(editor, markdownDisplay, cmd, ta);
+        });
+        sheet.addEventListener('mousedown', function(e) {
+            if (e.target.closest('[data-cmd]')) e.preventDefault();
+        });
+        sheet.addEventListener('click', function(e) {
+            if (e.target.closest('.editbored-mobile-sheet-backdrop') || e.target.closest('.editbored-mobile-sheet-close')) {
+                closeMobileSheet(wrap);
+                return;
+            }
+            var item = e.target.closest('[data-cmd]');
+            if (!item) return;
+            var cmd = item.getAttribute('data-cmd');
+            closeMobileSheet(wrap);
+            handleCommand(editor, markdownDisplay, cmd, ta);
+        });
+        moreBtn.addEventListener('click', function() {
+            openMobileSheet(wrap);
+        });
+
+        mobileClose.addEventListener('click', function() {
+            closeMobileComposer(wrap);
+        });
+        mobileSubmit.addEventListener('click', function() {
+            var f = ta.closest('form') || form;
+            if (!f) return;
+            var submitBtn = getComposerSubmitButton(f);
+            if (submitBtn) {
+                submitBtn.click();
+            } else if (typeof f.requestSubmit === 'function') {
+                f.requestSubmit();
+            } else {
+                f.submit();
+            }
+        });
+        wrap.addEventListener('focusin', function(e) {
+            if (!isMobileView()) return;
+            if (e.target === editor || e.target === markdownDisplay || (editor.contains && editor.contains(e.target))) {
+                openMobileComposer(wrap);
+            }
+        });
+        wrap.addEventListener('keydown', function(e) {
+            if (e.target === markdownDisplay) {
+                var mdShortcut = shortcutCommand(e);
+                if (mdShortcut === 'markdown') {
+                    e.preventDefault();
+                    toggleMarkdownView(editor, markdownDisplay);
+                    return;
+                }
+            }
+            if (e.key !== 'Escape') return;
+            var openSheet = wrap.querySelector('.editbored-mobile-sheet.open');
+            if (openSheet) {
+                e.preventDefault();
+                e.stopPropagation();
+                closeMobileSheet(wrap);
+                return;
+            }
+            if (activeMobileWrap === wrap && (!mentionDropdown || mentionDropdown.style.display === 'none')) {
+                e.preventDefault();
+                closeMobileComposer(wrap);
+            }
         });
 
         editor.addEventListener('input', function() { updateToolbarState(toolbar); });
@@ -243,7 +624,10 @@
             ebEmbedTimer = setTimeout(function() { convertUrlsToEmbeds(editor); }, 600);
         });
         editor.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && mentionDropdown) { closeMentionDropdown(); }
+            if (e.key === 'Escape' && mentionDropdown) {
+                if (mentionDropdown.style.display !== 'none') e.stopPropagation();
+                closeMentionDropdown();
+            }
             if (e.key === 'Enter' && mentionDropdown && mentionDropdown.style.display !== 'none') {
                 e.preventDefault();
                 var active = mentionDropdown.querySelector('.active');
@@ -275,15 +659,11 @@
         });
 
         editor.addEventListener('keydown', function(e) {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'b') {
+            var shortcut = shortcutCommand(e);
+            if (shortcut) {
                 e.preventDefault();
-                document.execCommand('bold', false, null);
-                updateToolbarState(toolbar);
-            }
-            if ((e.ctrlKey || e.metaKey) && e.key === 'i') {
-                e.preventDefault();
-                document.execCommand('italic', false, null);
-                updateToolbarState(toolbar);
+                handleCommand(editor, markdownDisplay, shortcut, ta);
+                return;
             }
             // Exit code block or blockquote on Enter at end of block
             if (e.key === "Enter" && !e.shiftKey) {
@@ -319,7 +699,12 @@
             setTimeout(function() { convertUrlsToEmbeds(editor); }, 100);
         });
 
-        editor.focus();
+        if (!isMobileView()) {
+            editor.focus();
+            if (wrap.scrollIntoView && !wrap.closest('.reply-box') && !wrap.closest('details.post-reply')) {
+                wrap.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+        }
 
         if (!mentionDropdown) {
             mentionDropdown = document.createElement('div');
@@ -412,12 +797,12 @@
         var wrap = editor.closest('.editbored-wrap');
         var toolbar = wrap.querySelector('.editbored-toolbar');
         var backBtn = wrap.querySelector('.editbored-back-to-rich');
-        var isMarkdownMode = markdownDisplay.style.display !== 'none';
+        var isMarkdownMode = isMarkdownVisible(markdownDisplay);
 
         if (isMarkdownMode) {
             markdownDisplay.style.display = 'none';
-            editor.style.display = 'block';
-            toolbar.style.display = 'flex';
+            editor.style.removeProperty('display');
+            toolbar.style.removeProperty('display');
             if (backBtn) backBtn.style.display = 'none';
             if (markdownDisplay.value) {
                 editor.innerHTML = sanitizeRendered(parseMarkdownToHtml(markdownDisplay.value));
@@ -432,11 +817,12 @@
             markdownDisplay.readOnly = false;
             toolbar.style.display = 'none';
             if (backBtn) backBtn.style.display = 'block';
+            markdownDisplay.focus();
         }
     }
 
     function insertLink(editor) {
-        var url = prompt('Enter URL:');
+        var url = prompt(I18N.enter_url);
         if (url) {
             var selection = window.getSelection();
             var text = selection.toString() || url;
@@ -477,7 +863,7 @@
     }
 
     function uploadImage(file, editor, ta, progressBar, progress) {
-        if (!UPLOAD_URL) { alert('Image upload not configured'); return; }
+        if (!UPLOAD_URL) { alert(I18N.upload_not_configured); return; }
         var formData = new FormData();
         formData.append('editbored_image', file);
         formData.append('csrf_token', CSRF);
@@ -505,10 +891,10 @@
                             editor.appendChild(img);
                         }
                     } else if (data.error) { alert(data.error); }
-                } catch (e) { alert('Upload failed'); }
-            } else { alert('Upload failed: ' + xhr.status); }
+                } catch (e) { alert(I18N.upload_failed); }
+            } else { alert(I18N.upload_failed + ': ' + xhr.status); }
         };
-        xhr.onerror = function() { progress.style.display = 'none'; alert('Network error'); };
+        xhr.onerror = function() { progress.style.display = 'none'; alert(I18N.network_error); };
         xhr.send(formData);
     }
 
@@ -537,9 +923,20 @@
                 });
                 var rect = range.getBoundingClientRect();
                 mentionDropdown.style.display = 'block';
-                mentionDropdown.style.left = rect.left + 'px';
-                mentionDropdown.style.top = (rect.bottom + 4) + 'px';
                 mentionDropdown.style.position = 'fixed';
+                var vw = window.innerWidth || document.documentElement.clientWidth;
+                var vh = window.innerHeight || document.documentElement.clientHeight;
+                var ddw = mentionDropdown.offsetWidth;
+                var ddh = mentionDropdown.offsetHeight;
+                var left = Math.min(Math.max(8, rect.left), Math.max(8, vw - ddw - 8));
+                var top = rect.bottom + 4;
+                if (top + ddh > vh - 8 && rect.top - ddh - 4 >= 8) {
+                    top = rect.top - ddh - 4;
+                }
+                top = Math.max(8, Math.min(top, Math.max(8, vh - ddh - 8)));
+                mentionDropdown.style.left = left + 'px';
+                mentionDropdown.style.top = top + 'px';
+                mentionDropdown.style.maxWidth = Math.max(120, vw - 16) + 'px';
                 activeMentionEditor = editor;
             } else { closeMentionDropdown(); }
         } else { closeMentionDropdown(); }
@@ -664,7 +1061,7 @@
             removeBtn.type = 'button';
             removeBtn.className = 'link-preview-remove-btn';
             removeBtn.innerHTML = '✕';
-            removeBtn.title = 'Remove preview';
+            removeBtn.title = I18N.remove_preview;
             removeBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
                 var next = wrapper.nextSibling;
@@ -810,14 +1207,63 @@
     }
 
     function updateToolbarState(toolbar) {
+        if (!toolbar) return;
+        var wrap = toolbar.closest ? toolbar.closest('.editbored-wrap') : null;
         toolbar.querySelectorAll('[data-cmd]').forEach(function(b) { b.classList.remove('active'); });
-        var bb = toolbar.querySelector('[data-cmd="bold"]');
-        var bi = toolbar.querySelector('[data-cmd="italic"]');
-        var bs = toolbar.querySelector('[data-cmd="strikethrough"]');
-        if (bb && document.queryCommandState('bold')) bb.classList.add('active');
-        if (bi && document.queryCommandState('italic')) bi.classList.add('active');
-        if (bs && document.queryCommandState('strikeThrough')) bs.classList.add('active');
+        if (wrap) wrap.querySelectorAll('.editbored-sheet-item').forEach(function(b) { b.classList.remove('active'); });
+        var editor = wrap ? wrap.querySelector('.editbored-editor') : null;
+        var markdownDisplay = wrap ? wrap.querySelector('.editbored-markdown-display') : null;
+        if (!editor) return;
+        var states = {};
+        var sel = window.getSelection();
+        var inEditor = !!(sel && sel.rangeCount > 0 && sel.anchorNode &&
+            (sel.anchorNode === editor || editor.contains(sel.anchorNode)));
+        if (inEditor) {
+            try {
+                if (document.queryCommandState('bold')) states.bold = true;
+                if (document.queryCommandState('italic')) states.italic = true;
+                if (document.queryCommandState('strikeThrough')) states.strikethrough = true;
+                if (document.queryCommandState('insertUnorderedList')) states.ul = true;
+                if (document.queryCommandState('insertOrderedList')) states.ol = true;
+            } catch (e) {}
+            var node = sel.anchorNode;
+            var el = node && node.nodeType === 1 ? node : (node && node.parentElement);
+            var closestInEditor = function(selector) {
+                var found = el && el.closest ? el.closest(selector) : null;
+                return (found && editor.contains(found)) ? found : null;
+            };
+            if (closestInEditor('a')) states.link = true;
+            if (closestInEditor('blockquote')) states.quote = true;
+            if (closestInEditor('pre')) {
+                states.codeblock = true;
+            } else if (closestInEditor('code')) {
+                states.code = true;
+            }
+            var listEl = closestInEditor('ul, ol');
+            if (listEl) {
+                if (listEl.tagName.toLowerCase() === 'ol') states.ol = true;
+                else states.ul = true;
+            }
+        }
+        if (isMarkdownVisible(markdownDisplay)) {
+            states.markdown = true;
+        }
+        Object.keys(states).forEach(function(cmd) {
+            if (!states[cmd]) return;
+            toolbar.querySelectorAll('[data-cmd="' + cmd + '"]').forEach(function(btn) {
+                btn.classList.add('active');
+            });
+            if (wrap) wrap.querySelectorAll('.editbored-sheet-item[data-cmd="' + cmd + '"]').forEach(function(btn) {
+                btn.classList.add('active');
+            });
+        });
     }
+
+    document.addEventListener('selectionchange', function() {
+        document.querySelectorAll('.editbored-toolbar').forEach(function(toolbar) {
+            updateToolbarState(toolbar);
+        });
+    });
 
     /**
      * Replace every .link-preview-wrap embed in a DOM subtree with a plain text
